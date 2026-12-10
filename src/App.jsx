@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Navbar from "./components/Navbar";
 import Login from "./components/Login";
 import Register from "./components/Register";
@@ -12,8 +12,13 @@ import {
   savePosts,
   getCurrentUserId,
   saveCurrentUserId,
+  downloadUsersCsv,
 } from "./utils/storage";
-import { registerUser, loginUser } from "./utils/auth";
+import {
+  registerUser,
+  loginUser,
+  loadSampleUsersFromCsv,
+} from "./utils/auth";
 
 // Main application component: manages user session, posts, and page navigation.
 function App() {
@@ -31,6 +36,25 @@ function App() {
   const [authView, setAuthView] = useState("login");
   const [authNotice, setAuthNotice] = useState("");
   const [activePage, setActivePage] = useState("home");
+
+  // Load sample users from /users.csv on first visit when localStorage has no users yet.
+  useEffect(() => {
+    if (users.length > 0) {
+      return;
+    }
+
+    let isMounted = true;
+    loadSampleUsersFromCsv().then((sampleUsers) => {
+      if (isMounted && sampleUsers.length > 0) {
+        saveUsers(sampleUsers);
+        setUsers(sampleUsers);
+      }
+    });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [users.length]);
 
   // Find the full user object for the currently logged-in user.
   const currentUser =
@@ -50,6 +74,7 @@ function App() {
     }
 
     setUsers(updatedUsers);
+    downloadUsersCsv(updatedUsers);
     setAuthNotice("Account created successfully! Please log in.");
     setAuthView("login");
     return { success: true };

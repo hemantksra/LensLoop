@@ -149,3 +149,51 @@ export async function loginUser(identifier, password, existingUsers) {
 
   return { success: true, user: matchedUser };
 }
+
+// Loads initial sample users from /users.csv and hashes their passwords for localStorage.
+export async function loadSampleUsersFromCsv() {
+  try {
+    const response = await fetch("/users.csv");
+    if (!response.ok) {
+      return [];
+    }
+
+    const csvText = await response.text();
+    const lines = csvText
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+
+    // Skip the header row (id,fullName,username,email,password,createdAt).
+    if (lines.length <= 1) {
+      return [];
+    }
+
+    const sampleUsers = [];
+    for (let i = 1; i < lines.length; i += 1) {
+      const [id, fullName, username, email, password, createdAt] = lines[i]
+        .split(",")
+        .map((cell) => cell.trim());
+
+      if (!id || !fullName || !username || !email || !password) {
+        continue;
+      }
+
+      const { salt, hash } = await hashPassword(password);
+      sampleUsers.push({
+        id,
+        fullName,
+        username,
+        email: email.toLowerCase(),
+        passwordSalt: salt,
+        passwordHash: hash,
+        createdAt: createdAt || new Date().toISOString(),
+      });
+    }
+
+    return sampleUsers;
+  } catch (error) {
+    console.error("Failed to load sample users from /users.csv:", error);
+    return [];
+  }
+}
