@@ -6,8 +6,6 @@
 
 ## Team Members
 
-## 1. Project Introduction
-
 | Name | SRN |
 | --- | --- |
 | Harshini Reddy P | R25EF205 |
