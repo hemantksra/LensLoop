@@ -4,6 +4,8 @@
 
 ---
 
+##Team Members
+
 ## 1. Project Introduction
 
 **LensLoop** is a minimal, photography-focused social media web application built with React and Vite. It allows photographers and photography enthusiasts to create local accounts, upload and caption photographs, explore a shared community feed, comment on other users' photos, and view their own photography profile.
