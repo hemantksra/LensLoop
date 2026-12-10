@@ -121,6 +121,31 @@ export async function updateUsersCsv(users) {
   }
 }
 
+// Saves an uploaded photo to public/photos/ via the Vite dev middleware
+// and returns its public URL path (e.g. /photos/photo_user_123.jpg).
+export async function savePhotoToFolder(imageData, userId) {
+  try {
+    const response = await fetch("/api/save-photo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ imageData, userId }),
+    });
+
+    if (!response.ok) {
+      return { success: false, imagePath: imageData };
+    }
+
+    const data = await response.json();
+    if (data.success && data.imagePath) {
+      return { success: true, imagePath: data.imagePath };
+    }
+    return { success: false, imagePath: imageData };
+  } catch (error) {
+    console.error("Could not save photo to public/photos/:", error);
+    return { success: false, imagePath: imageData };
+  }
+}
+
 // Initial sample posts linking all 10 local photos in public/photos/ to the sample users.
 export function getSamplePosts() {
   return [

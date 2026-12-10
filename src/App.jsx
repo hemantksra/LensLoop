@@ -14,6 +14,7 @@ import {
   saveCurrentUserId,
   updateUsersCsv,
   getSamplePosts,
+  savePhotoToFolder,
 } from "./utils/storage";
 import {
   registerUser,
@@ -115,16 +116,18 @@ function App() {
     setActivePage("home");
   }
 
-  // Publishes a new photograph post and saves it to localStorage.
-  function handlePublishPost({ imageData, caption }) {
+  // Publishes a new photograph post, saves the image to public/photos/, and stores the post.
+  async function handlePublishPost({ imageData, caption }) {
     if (!currentUser) {
       return { success: false, error: "You must be logged in to publish." };
     }
 
+    const savedPhoto = await savePhotoToFolder(imageData, currentUser.id);
+
     const newPost = {
       id: `post_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       authorId: currentUser.id,
-      imageData,
+      imageData: savedPhoto.imagePath,
       caption,
       createdAt: new Date().toISOString(),
       comments: [],
