@@ -5,8 +5,6 @@
 ---
 
 ## Team Members
-=======
-##Team Members
 
 ## 1. Project Introduction
 
