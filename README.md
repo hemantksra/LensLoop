@@ -4,9 +4,24 @@
 
 ---
 
-## 1. Project Introduction
+## Team Members
 
-**LensLoop** is a minimal, photography-focused social media web application built with React and Vite. It allows photographers and photography enthusiasts to create local accounts, upload and caption photographs, explore a shared community feed, comment on other users' photos, and view their own photography profile.
+| Name | SRN |
+| --- | --- |
+| Harshini Reddy P | R25EF205 |
+| Misba Thahseen | R25EF144 |
+| Hemant Saxena | R25EF100 |
+| Anvith EP | R25EF032 |
+
+---
+
+## 1. Project Introduction (In Simple Words)
+
+**LensLoop** is a simple, clean photography social media website built with React. Think of it like a lightweight version of Instagram made just for sharing photos.
+
+Anyone can create an account, log in, upload a photo from their computer with a caption, browse a gallery of photos shared by everyone, click any photo to enlarge it and leave comments, and check their own profile page to see all the photos they have posted.
+
+We built this project to be easy to read, easy to explain, and easy to modify without needing a complicated backend server or database.
 
 ---
 
