@@ -4,7 +4,13 @@
 
 ---
 
+<<<<<<< HEAD
 ## Team Members
+=======
+##Team Members
+
+## 1. Project Introduction
+>>>>>>> 58dba64be63d234f3b16f7a94da2f6d5b7a79c08
 
 | Name | SRN |
 | --- | --- |
