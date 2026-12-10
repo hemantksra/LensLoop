@@ -100,24 +100,109 @@ export function saveCurrentUserId(userId) {
   }
 }
 
-// Converts the users array to CSV and triggers a browser download of users.csv.
-// (A frontend-only app cannot overwrite public/users.csv on disk without a backend.)
-export function downloadUsersCsv(users) {
+// Sends the updated users CSV to the Vite dev middleware so public/users.csv is updated on disk.
+export async function updateUsersCsv(users) {
   const header = "id,fullName,username,email,createdAt";
   const rows = users.map((user) =>
     [user.id, user.fullName, user.username, user.email, user.createdAt]
       .map((value) => `"${String(value || "").replace(/"/g, '""')}"`)
       .join(",")
   );
-  const csvContent = [header, ...rows].join("\n");
+  const csvContent = `${[header, ...rows].join("\n")}\n`;
 
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.setAttribute("download", "users.csv");
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  try {
+    await fetch("/api/update-users-csv", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ csv: csvContent }),
+    });
+  } catch (error) {
+    console.error("Could not update public/users.csv:", error);
+  }
+}
+
+// Initial sample posts linking all 10 local photos in public/photos/ to the sample users.
+export function getSamplePosts() {
+  return [
+    {
+      id: "post_sample_1",
+      authorId: "user_sample_1",
+      imageData: "/photos/Screenshot%202026-12-10%20105144.png",
+      caption: "Morning light and quiet streets.",
+      createdAt: "2026-12-10T09:30:00.000Z",
+      comments: [],
+    },
+    {
+      id: "post_sample_2",
+      authorId: "user_sample_2",
+      imageData: "/photos/Screenshot%202026-12-10%20105224.png",
+      caption: "Chasing shadows and clean lines.",
+      createdAt: "2026-12-10T09:35:00.000Z",
+      comments: [],
+    },
+    {
+      id: "post_sample_3",
+      authorId: "user_sample_3",
+      imageData: "/photos/Screenshot%202026-12-10%20105311.png",
+      caption: "A calm moment captured through the lens.",
+      createdAt: "2026-12-10T09:40:00.000Z",
+      comments: [],
+    },
+    {
+      id: "post_sample_4",
+      authorId: "user_sample_4",
+      imageData: "/photos/Screenshot%202026-12-10%20105417.png",
+      caption: "Details you only notice when you slow down.",
+      createdAt: "2026-12-10T09:45:00.000Z",
+      comments: [],
+    },
+    {
+      id: "post_sample_5",
+      authorId: "user_sample_5",
+      imageData: "/photos/Screenshot%202026-12-10%20105447.png",
+      caption: "Natural tones and soft afternoon light.",
+      createdAt: "2026-12-10T09:50:00.000Z",
+      comments: [],
+    },
+    {
+      id: "post_sample_6",
+      authorId: "user_sample_1",
+      imageData: "/photos/Screenshot%202026-12-10%20105540.png",
+      caption: "Framing the everyday in a new way.",
+      createdAt: "2026-12-10T09:55:00.000Z",
+      comments: [],
+    },
+    {
+      id: "post_sample_7",
+      authorId: "user_sample_2",
+      imageData: "/photos/Screenshot%202026-12-10%20105800.png",
+      caption: "Golden hour reflections.",
+      createdAt: "2026-12-10T10:00:00.000Z",
+      comments: [],
+    },
+    {
+      id: "post_sample_8",
+      authorId: "user_sample_3",
+      imageData: "/photos/Screenshot%202026-12-10%20110041.png",
+      caption: "Simple composition, strong contrast.",
+      createdAt: "2026-12-10T10:05:00.000Z",
+      comments: [],
+    },
+    {
+      id: "post_sample_9",
+      authorId: "user_sample_4",
+      imageData: "/photos/Screenshot%202026-12-10%20110109.png",
+      caption: "Weekend walk with the camera.",
+      createdAt: "2026-12-10T10:10:00.000Z",
+      comments: [],
+    },
+    {
+      id: "post_sample_10",
+      authorId: "user_sample_5",
+      imageData: "/photos/Screenshot%202026-12-10%20110224.png",
+      caption: "One last frame before sunset.",
+      createdAt: "2026-12-10T10:15:00.000Z",
+      comments: [],
+    },
+  ];
 }

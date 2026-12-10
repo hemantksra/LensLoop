@@ -12,7 +12,8 @@ import {
   savePosts,
   getCurrentUserId,
   saveCurrentUserId,
-  downloadUsersCsv,
+  updateUsersCsv,
+  getSamplePosts,
 } from "./utils/storage";
 import {
   registerUser,
@@ -24,7 +25,15 @@ import {
 function App() {
   // Load initial users, posts, and session from localStorage when the app starts.
   const [users, setUsers] = useState(() => getUsers());
-  const [posts, setPosts] = useState(() => getPosts());
+  const [posts, setPosts] = useState(() => {
+    const savedPosts = getPosts();
+    if (savedPosts.length > 0) {
+      return savedPosts;
+    }
+    const samplePosts = getSamplePosts();
+    savePosts(samplePosts);
+    return samplePosts;
+  });
   const [currentUserId, setCurrentUserId] = useState(() => {
     const savedId = getCurrentUserId();
     const savedUsers = getUsers();
@@ -74,7 +83,7 @@ function App() {
     }
 
     setUsers(updatedUsers);
-    downloadUsersCsv(updatedUsers);
+    updateUsersCsv(updatedUsers);
     setAuthNotice("Account created successfully! Please log in.");
     setAuthView("login");
     return { success: true };

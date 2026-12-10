@@ -1,6 +1,7 @@
-id,fullName,username,email,password,createdAt
-user_sample_1,Alice Smith,alice,alice@gmail.com,alice,2026-12-10T09:00:00.000Z
-user_sample_2,Bob Johnson,bob,bob@gmail.com,bob,2026-12-10T09:05:00.000Z
-user_sample_3,Charlie Brown,charlie,charlie@gmail.com,charlie,2026-12-10T09:10:00.000Z
-user_sample_4,Diana Prince,diana,diana@gmail.com,diana,2026-12-10T09:15:00.000Z
-user_sample_5,Evan Wright,evan,evan@gmail.com,evan,2026-12-10T09:20:00.000Z
+id,fullName,username,email,createdAt
+"user_sample_1","Alice Smith","alice","alice@gmail.com","2026-12-10T09:00:00.000Z"
+"user_sample_2","Bob Johnson","bob","bob@gmail.com","2026-12-10T09:05:00.000Z"
+"user_sample_3","Charlie Brown","charlie","charlie@gmail.com","2026-12-10T09:10:00.000Z"
+"user_sample_4","Diana Prince","diana","diana@gmail.com","2026-12-10T09:15:00.000Z"
+"user_sample_5","Evan Wright","evan","evan@gmail.com","2026-12-10T09:20:00.000Z"
+"user_1796880509309_q8pwb","Hemant Saxena","hemant","hemant@gmail.com","2026-12-10T05:28:29.309Z"
