@@ -150,50 +150,71 @@ export async function loginUser(identifier, password, existingUsers) {
   return { success: true, user: matchedUser };
 }
 
-// Loads initial sample users from /users.csv and hashes their passwords for localStorage.
+// Fallback sample users in case /users.csv is unavailable or missing passwords.
+const DEFAULT_SAMPLE_USERS = [
+  { id: "user_sample_1", fullName: "Alice Smith", username: "alice", email: "alice@gmail.com", password: "alice", createdAt: "2026-12-10T09:00:00.000Z" },
+  { id: "user_sample_2", fullName: "Bob Johnson", username: "bob", email: "bob@gmail.com", password: "bob", createdAt: "2026-12-10T09:05:00.000Z" },
+  { id: "user_sample_3", fullName: "Charlie Brown", username: "charlie", email: "charlie@gmail.com", password: "charlie", createdAt: "2026-12-10T09:10:00.000Z" },
+  { id: "user_sample_4", fullName: "Diana Prince", username: "diana", email: "diana@gmail.com", password: "diana", createdAt: "2026-12-10T09:15:00.000Z" },
+  { id: "user_sample_5", fullName: "Evan Wright", username: "evan", email: "evan@gmail.com", password: "evan", createdAt: "2026-12-10T09:20:00.000Z" },
+];
+
+// Loads initial sample users from /users.csv (with fallback) and hashes their passwords.
 export async function loadSampleUsersFromCsv() {
   try {
     const response = await fetch("/users.csv");
-    if (!response.ok) {
-      return [];
-    }
-
-    const csvText = await response.text();
-    const lines = csvText
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
-
-    // Skip the header row (id,fullName,username,email,password,createdAt).
-    if (lines.length <= 1) {
-      return [];
-    }
-
     const sampleUsers = [];
-    for (let i = 1; i < lines.length; i += 1) {
-      const [id, fullName, username, email, password, createdAt] = lines[i]
-        .split(",")
-        .map((cell) => cell.trim());
 
-      if (!id || !fullName || !username || !email || !password) {
-        continue;
+    if (response.ok) {
+      const csvText = await response.text();
+      const lines = csvText
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
+
+      for (let i = 1; i < lines.length; i += 1) {
+        const [id, fullName, username, email, password, createdAt] = lines[i]
+          .split(",")
+          .map((cell) => cell.trim().replace(/^"|"$/g, ""));
+
+        if (!id || !fullName || !username || !email || !password) {
+          continue;
+        }
+
+        const { salt, hash } = await hashPassword(password);
+        sampleUsers.push({
+          id,
+          fullName,
+          username,
+          email: email.toLowerCase(),
+          passwordSalt: salt,
+          passwordHash: hash,
+          createdAt: createdAt || new Date().toISOString(),
+        });
       }
+    }
 
-      const { salt, hash } = await hashPassword(password);
-      sampleUsers.push({
-        id,
-        fullName,
-        username,
-        email: email.toLowerCase(),
+    if (sampleUsers.length > 0) {
+      return sampleUsers;
+    }
+
+    // Fallback: hash and return the built-in sample users.
+    const fallbackUsers = [];
+    for (const user of DEFAULT_SAMPLE_USERS) {
+      const { salt, hash } = await hashPassword(user.password);
+      fallbackUsers.push({
+        id: user.id,
+        fullName: user.fullName,
+        username: user.username,
+        email: user.email,
         passwordSalt: salt,
         passwordHash: hash,
-        createdAt: createdAt || new Date().toISOString(),
+        createdAt: user.createdAt,
       });
     }
-
-    return sampleUsers;
+    return fallbackUsers;
   } catch (error) {
-    console.error("Failed to load sample users from /users.csv:", error);
+    console.error("Failed to load sample users:", error);
     return [];
   }
 }
