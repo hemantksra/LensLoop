@@ -107,6 +107,7 @@ function CreatePost({ onPublish, onCancel }) {
   const [caption, setCaption] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
 
   // Handles file selection, validates image type, and runs Canvas compression.
   async function handleImageChange(event) {
@@ -137,8 +138,8 @@ function CreatePost({ onPublish, onCancel }) {
     }
   }
 
-  // Handles publishing the photograph and caption.
-  function handleSubmit(event) {
+  // Handles publishing and displays any storage error returned by the parent component.
+  async function handleSubmit(event) {
     event.preventDefault();
     setErrorMessage("");
 
@@ -147,13 +148,20 @@ function CreatePost({ onPublish, onCancel }) {
       return;
     }
 
-    const result = onPublish({
-      imageData,
-      caption: caption.trim(),
-    });
+    setIsPublishing(true);
+    try {
+      const result = await onPublish({
+        imageData,
+        caption: caption.trim(),
+      });
 
-    if (result && !result.success) {
-      setErrorMessage(result.error);
+      if (result && !result.success) {
+        setErrorMessage(result.error);
+      }
+    } catch (error) {
+      setErrorMessage(error.message || "Could not publish the photograph.");
+    } finally {
+      setIsPublishing(false);
     }
   }
 
@@ -223,9 +231,9 @@ function CreatePost({ onPublish, onCancel }) {
           <button
             type="submit"
             className="primary-button"
-            disabled={isProcessing || !imageData}
+            disabled={isProcessing || isPublishing || !imageData}
           >
-            Publish
+            {isPublishing ? "Publishing..." : "Publish"}
           </button>
         </div>
       </form>

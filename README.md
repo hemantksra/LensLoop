@@ -1,17 +1,17 @@
 # LensLoop
 
-**Tagline:** *"A community through the lens."*
+**Tagline:** _"A community through the lens."_
 
 ---
 
 ## Team Members
 
-| Name | SRN |
-| --- | --- |
+| Name             | SRN      |
+| ---------------- | -------- |
 | Harshini Reddy P | R25EF205 |
-| Misba Thahseen | R25EF144 |
-| Hemant Saxena | R25EF100 |
-| Anvith EP | R25EF032 |
+| Misba Thahseen   | R25EF144 |
+| Hemant Saxena    | R25EF100 |
+| Anvith EP        | R25EF032 |
 
 ---
 
@@ -38,7 +38,6 @@ Photographers need a simple, distraction-free space to showcase their photograph
 - **HTML5 & HTML Canvas API** – Page structure and client-side image resizing/compression.
 - **CSS3** – Minimal black, white, and light-grey responsive styling.
 - **Web Crypto API (`PBKDF2`)** – Salted password hashing for local demonstration authentication.
-- **Browser `localStorage`** – Persistent client-side storage for users, posts, comments, and login sessions.
 
 ---
 
@@ -57,7 +56,7 @@ Photographers need a simple, distraction-free space to showcase their photograph
   - Helpful empty-state message when no posts exist yet.
 - **Create Post & Image Compression:**
   - Accepts image files only, displays a live preview, and lets the user write a caption.
-  - Uses the HTML Canvas API to resize images (max 1200px) and compress them to ~400 KB or less before saving.
+  - Uses the HTML Canvas API to resize images (max 1200px) and compress them to ~400 KB or less before saving the image data in the browser's `localStorage`.
   - Handles `localStorage` quota errors gracefully with clear messages.
 - **Comments:**
   - Logged-in users can comment on any post; empty comments are blocked.
@@ -97,7 +96,7 @@ Online Photograph/
 
 ## 6. Instructions to Install and Run the Project
 
-1. Make sure **Node.js** (v18 or newer) is installed on your computer.
+1. Make sure **Node.js 20.19+ or 22.12+** is installed (required by the Vite version in this project).
 2. Open a terminal in the project folder and install dependencies:
    ```bash
    npm install
@@ -107,5 +106,3 @@ Online Photograph/
    npm run dev
    ```
 4. Open the local URL shown in the terminal (usually `http://localhost:5173`) in your browser.
-
----

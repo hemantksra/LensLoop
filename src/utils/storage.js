@@ -100,52 +100,6 @@ export function saveCurrentUserId(userId) {
   }
 }
 
-// Sends the updated users CSV to the Vite dev middleware so public/users.csv is updated on disk.
-export async function updateUsersCsv(users) {
-  const header = "id,fullName,username,email,createdAt";
-  const rows = users.map((user) =>
-    [user.id, user.fullName, user.username, user.email, user.createdAt]
-      .map((value) => `"${String(value || "").replace(/"/g, '""')}"`)
-      .join(",")
-  );
-  const csvContent = `${[header, ...rows].join("\n")}\n`;
-
-  try {
-    await fetch("/api/update-users-csv", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ csv: csvContent }),
-    });
-  } catch (error) {
-    console.error("Could not update public/users.csv:", error);
-  }
-}
-
-// Saves an uploaded photo to public/photos/ via the Vite dev middleware
-// and returns its public URL path (e.g. /photos/photo_user_123.jpg).
-export async function savePhotoToFolder(imageData, userId) {
-  try {
-    const response = await fetch("/api/save-photo", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ imageData, userId }),
-    });
-
-    if (!response.ok) {
-      return { success: false, imagePath: imageData };
-    }
-
-    const data = await response.json();
-    if (data.success && data.imagePath) {
-      return { success: true, imagePath: data.imagePath };
-    }
-    return { success: false, imagePath: imageData };
-  } catch (error) {
-    console.error("Could not save photo to public/photos/:", error);
-    return { success: false, imagePath: imageData };
-  }
-}
-
 // Initial sample posts linking all 10 local photos in public/photos/ to the sample users.
 export function getSamplePosts() {
   return [

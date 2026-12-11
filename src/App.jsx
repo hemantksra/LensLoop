@@ -12,9 +12,7 @@ import {
   savePosts,
   getCurrentUserId,
   saveCurrentUserId,
-  updateUsersCsv,
   getSamplePosts,
-  savePhotoToFolder,
 } from "./utils/storage";
 import {
   registerUser,
@@ -28,12 +26,20 @@ function App() {
   const [users, setUsers] = useState(() => getUsers());
   const [posts, setPosts] = useState(() => {
     const savedPosts = getPosts();
-    if (savedPosts.length > 0) {
-      return savedPosts;
-    }
     const samplePosts = getSamplePosts();
-    savePosts(samplePosts);
-    return samplePosts;
+    const savedPostIds = new Set(savedPosts.map((post) => post.id));
+
+    // Add any missing sample posts without deleting posts created by the user.
+    const missingSamplePosts = samplePosts.filter(
+      (post) => !savedPostIds.has(post.id)
+    );
+    const combinedPosts = [...savedPosts, ...missingSamplePosts];
+
+    if (missingSamplePosts.length > 0) {
+      savePosts(combinedPosts);
+    }
+
+    return combinedPosts;
   });
   const [currentUserId, setCurrentUserId] = useState(() => {
     const savedId = getCurrentUserId();
@@ -47,24 +53,42 @@ function App() {
   const [authNotice, setAuthNotice] = useState("");
   const [activePage, setActivePage] = useState("home");
 
-  // Load sample users from /users.csv on first visit when localStorage has no users yet.
+  // Load sample accounts and merge only missing ones with accounts already saved locally.
   useEffect(() => {
-    if (users.length > 0) {
-      return;
-    }
-
     let isMounted = true;
+
     loadSampleUsersFromCsv().then((sampleUsers) => {
-      if (isMounted && sampleUsers.length > 0) {
-        saveUsers(sampleUsers);
-        setUsers(sampleUsers);
+      if (!isMounted || sampleUsers.length === 0) {
+        return;
+      }
+
+      // Re-read storage so accounts registered while the CSV is loading are preserved.
+      const storedUsers = getUsers();
+      const missingSampleUsers = sampleUsers.filter((sampleUser) =>
+        !storedUsers.some(
+          (user) =>
+            user.id === sampleUser.id ||
+            user.email?.toLowerCase() === sampleUser.email.toLowerCase() ||
+            user.username?.toLowerCase() === sampleUser.username.toLowerCase()
+        )
+      );
+
+      if (missingSampleUsers.length === 0) {
+        return;
+      }
+
+      const combinedUsers = [...storedUsers, ...missingSampleUsers];
+      const saveResult = saveUsers(combinedUsers);
+
+      if (saveResult.success) {
+        setUsers(combinedUsers);
       }
     });
 
     return () => {
       isMounted = false;
     };
-  }, [users.length]);
+  }, []);
 
   // Find the full user object for the currently logged-in user.
   const currentUser =
@@ -84,7 +108,6 @@ function App() {
     }
 
     setUsers(updatedUsers);
-    updateUsersCsv(updatedUsers);
     setAuthNotice("Account created successfully! Please log in.");
     setAuthView("login");
     return { success: true };
@@ -116,18 +139,16 @@ function App() {
     setActivePage("home");
   }
 
-  // Publishes a new photograph post, saves the image to public/photos/, and stores the post.
-  async function handlePublishPost({ imageData, caption }) {
+  // Publishes a new photograph and stores its compressed Data URL in this browser.
+  function handlePublishPost({ imageData, caption }) {
     if (!currentUser) {
       return { success: false, error: "You must be logged in to publish." };
     }
 
-    const savedPhoto = await savePhotoToFolder(imageData, currentUser.id);
-
     const newPost = {
       id: `post_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       authorId: currentUser.id,
-      imageData: savedPhoto.imagePath,
+      imageData,
       caption,
       createdAt: new Date().toISOString(),
       comments: [],
